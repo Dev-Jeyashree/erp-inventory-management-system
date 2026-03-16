@@ -1,0 +1,354 @@
+{
+  "info": {
+    "name": "ERP System API",
+    "description": "Complete Postman collection for ERP System - Inventory & Sales Management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token",   "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "var json = pm.response.json();",
+            "if(json.token) pm.collectionVariables.set('token', json.token);",
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Token present', () => pm.expect(json.token).to.be.a('string'));"
+          ]}}],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}" }
+          }
+        },
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"newuser\",\n  \"password\": \"pass1234\",\n  \"fullName\": \"New User\",\n  \"email\": \"newuser@erp.com\",\n  \"role\": \"SALES_EXECUTIVE\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "GET All Products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/products?page=0&size=10", "query": [
+              { "key": "page", "value": "0" },
+              { "key": "size", "value": "10" },
+              { "key": "search", "value": "", "disabled": true }
+            ]}
+          }
+        },
+        {
+          "name": "GET Product by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/products/1"
+          }
+        },
+        {
+          "name": "POST Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Bluetooth Speaker\",\n  \"sku\": \"SPKR-001\",\n  \"category\": \"Electronics\",\n  \"unitPrice\": 2500.00,\n  \"currentStock\": 30,\n  \"reorderLevel\": 10,\n  \"unit\": \"pcs\",\n  \"description\": \"Portable Bluetooth speaker\"\n}" }
+          }
+        },
+        {
+          "name": "PUT Update Product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/products/1",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Laptop 15\\\" FHD\",\n  \"sku\": \"LAPT-001\",\n  \"category\": \"Electronics\",\n  \"unitPrice\": 47000.00,\n  \"currentStock\": 18,\n  \"reorderLevel\": 5\n}" }
+          }
+        },
+        {
+          "name": "DELETE Product",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/products/1"
+          }
+        },
+        {
+          "name": "GET Low Stock Products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/products/low-stock"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "GET All Customers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/customers?page=0&size=10"
+          }
+        },
+        {
+          "name": "POST Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/customers",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"New Client Ltd\",\n  \"email\": \"client@example.com\",\n  \"phone\": \"9800000001\",\n  \"address\": \"123 Business Park, Mumbai\",\n  \"gstin\": \"27ZZZZZ9999Z1A1\"\n}" }
+          }
+        },
+        {
+          "name": "PUT Update Customer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/customers/1",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Tech Solutions Pvt Ltd Updated\",\n  \"email\": \"techsol@email.com\",\n  \"phone\": \"9876543210\",\n  \"address\": \"12A, MG Road, Bangalore - 560001\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Suppliers",
+      "item": [
+        {
+          "name": "GET All Suppliers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/suppliers?page=0&size=10"
+          }
+        },
+        {
+          "name": "POST Create Supplier",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/suppliers",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Lenovo India\",\n  \"email\": \"lenovo@supplier.com\",\n  \"phone\": \"1800103388\",\n  \"address\": \"Tower C, DLF Cyber City, Gurgaon\",\n  \"gstin\": \"06LNVOI1234A1Z5\",\n  \"contactPerson\": \"Mr. Rajesh\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales Orders",
+      "item": [
+        {
+          "name": "GET All Sales Orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/sales-orders?page=0&size=10"
+          }
+        },
+        {
+          "name": "POST Create Sales Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/sales-orders",
+            "body": { "mode": "raw", "raw": "{\n  \"customerId\": 1,\n  \"items\": [\n    { \"productId\": 1, \"quantity\": 2 },\n    { \"productId\": 2, \"quantity\": 5 }\n  ],\n  \"notes\": \"Urgent delivery required\"\n}" }
+          }
+        },
+        {
+          "name": "PUT Update Sales Order Status (Approve)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/sales-orders/1/status?status=APPROVED"
+          }
+        },
+        {
+          "name": "PUT Update Sales Order Status (Dispatch)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/sales-orders/1/status?status=DISPATCHED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Purchase Orders",
+      "item": [
+        {
+          "name": "GET All Purchase Orders",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/purchase-orders?page=0&size=10"
+          }
+        },
+        {
+          "name": "POST Create Purchase Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/purchase-orders",
+            "body": { "mode": "raw", "raw": "{\n  \"supplierId\": 1,\n  \"items\": [\n    { \"productId\": 1, \"quantity\": 10, \"unitPrice\": 43000 },\n    { \"productId\": 9, \"quantity\": 50, \"unitPrice\": 500 }\n  ],\n  \"expectedDeliveryDate\": \"2025-02-15\",\n  \"notes\": \"Q1 stock replenishment\"\n}" }
+          }
+        },
+        {
+          "name": "PUT Update PO Status (Received)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/purchase-orders/1/status?status=RECEIVED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "GRN",
+      "item": [
+        {
+          "name": "GET All GRNs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/grns?page=0&size=10"
+          }
+        },
+        {
+          "name": "POST Create GRN (with PO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/grns",
+            "body": { "mode": "raw", "raw": "{\n  \"purchaseOrderId\": 1,\n  \"receivedBy\": \"Arjun Singh\",\n  \"notes\": \"All items received in good condition\",\n  \"items\": [\n    { \"productId\": 1, \"quantityOrdered\": 10, \"quantityReceived\": 10, \"remarks\": \"Good\" },\n    { \"productId\": 9, \"quantityOrdered\": 50, \"quantityReceived\": 48, \"remarks\": \"2 units damaged\" }\n  ]\n}" }
+          }
+        },
+        {
+          "name": "POST Create GRN (without PO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/grns",
+            "body": { "mode": "raw", "raw": "{\n  \"supplierId\": 2,\n  \"receivedBy\": \"Inventory Team\",\n  \"items\": [\n    { \"productId\": 2, \"quantityOrdered\": 0, \"quantityReceived\": 25, \"remarks\": \"Walk-in purchase\" }\n  ]\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invoices",
+      "item": [
+        {
+          "name": "GET All Invoices",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/invoices?page=0&size=10"
+          }
+        },
+        {
+          "name": "POST Generate Invoice from Sales Order",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/invoices/from-order/1"
+          }
+        },
+        {
+          "name": "PUT Mark Invoice as Paid",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/invoices/1/status?status=PAID"
+          }
+        },
+        {
+          "name": "GET Invoice PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/invoices/1/pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "GET Sales Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/dashboard/sales-summary"
+          }
+        },
+        {
+          "name": "GET Purchase Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/dashboard/purchase-summary"
+          }
+        },
+        {
+          "name": "GET Stock Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/dashboard/stock-alerts"
+          }
+        },
+        {
+          "name": "GET Top Products",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/dashboard/top-products"
+          }
+        }
+      ]
+    }
+  ]
+}
